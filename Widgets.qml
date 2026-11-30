@@ -66,18 +66,18 @@ Variants {
 			NorthStar {
 				id: northStar
 				opacity: ShellState.isWidgetsActive ? 0 : 1
-				fontSize: 288
+				fontSize: 76
 				width: parent.width
-				widgetWidth: win.modelData.width / 1.1
-				y: (win.modelData.height - height) - 120
+				widgetWidth: win.modelData.width / 1.5
+				y: (win.modelData.height - height) - 360
 
 				textToShow: quoteCollector.text.trim()
 				textBaseOpacity: 0.45
-				fontFamily: "JetBrainsMono"
+				fontFamily: "climate crisis"
 				fontColor: Colors.md3.on_primary_container
-				fontLetterSpacing: -50
-				lineSpacing: -198
-				wordSpacing: 76
+				fontLetterSpacing: -12
+				lineSpacing: -24
+				wordSpacing: 62
 				fadeOutDuration: 350
 				fadeInDuration: 50
 
@@ -125,10 +125,10 @@ Variants {
 			// offsetY: 250
 			fillWidth: false // stretch across the screen
 
-			bars: 32
+			bars: 62
 			barWidth: 2
 			barSpacing: 18
-			barHeight: 320
+			barHeight: 780
 			direction: "center" // up, down, center
 			roundBars: true
 
@@ -143,7 +143,7 @@ Variants {
 			framerate: 60 // lower (e.g. 30) to use less CPU
 			pauseWhenCovered: true // stop while the focused window covers most of this screen
 			coverThreshold: 0.8 // 0–1, fraction of the screen
-			smoothing: 60 // ms
+			// smoothing: 60 // ms
 			hideWhenSilent: true
 			stereo: true
 		}
