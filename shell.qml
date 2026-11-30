@@ -1,15 +1,31 @@
 //@ pragma UseQApplication
-import Quickshell
 import QtQuick
+import Quickshell
 import "./dock"
 
 ShellRoot {
-    RoundedOverlay { id: roundedOverlay }
-    DateAndTime    { id: dateAndTime }
-    VolumeOsd	   { id: volumeOsd }
-    // Activate	   { id: w }
-    Widgets        { id: widgets }
-    // StatusBar      { id: statusBar }
-    WeatherBar        { id: weatherBar }
-    Dock           { id: dock }
+	// Activate {
+	// 	id: w
+	// }
+	// StatusBar {
+	// 	id: statusBar
+	// }
+	RoundedOverlay {
+		id: roundedOverlay
+	}
+	// DateAndTime {
+	// 	id: dateAndTime
+	// }
+	VolumeOsd {
+		id: volumeOsd
+	}
+	Widgets {
+		id: widgets
+	}
+	WeatherBar {
+		id: weatherBar
+	}
+	Dock {
+		id: dock
+	}
 }

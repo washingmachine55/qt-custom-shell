@@ -1,141 +1,151 @@
-import Quickshell
-import Quickshell.Widgets
-import Quickshell.Io
 import QtQuick
-import QtQuick.Controls.Material
-import QtQuick.Effects
+import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
-// import QtQuick.Layouts
+import qs
+import qs.widgets
 
+// Desktop widgets, created on every screen. Add, remove or position widgets here;
+// each widget lives in widgets/.
 Variants {
-    // Create the panel once on each monitor.
-    model: Quickshell.screens
-    PanelWindow {
-        id: widgets
-        focusable: true
-        visible: true
-        color: "transparent"
-        implicitHeight: screen.height
-        implicitWidth: screen.width
-        aboveWindows: false
-        Material.theme: Material.Dark
-        WlrLayershell.layer: WlrLayer.Bottom
-        mask: Region {
-            item: testReckt
-        }
+	model: Quickshell.screens
 
-        property var modelData
-        screen: modelData
+	PanelWindow {
+		id: win
 
-        property bool isWidgetsActive: true
-        property string timerValue: ""
+		required property var modelData
+		screen: modelData
 
-        Process {
-            id: cpuProc
-            command: ["/home/devmed/qt-custom-shell/scripts/taskTimer.sh"]
-            stdout: SplitParser {
-                onRead: data => {
-                    widgets.timerValue = data.trim();
-                }
-            }
-        }
+		implicitWidth: modelData.width
+		implicitHeight: modelData.height
+		color: "transparent"
+		focusable: true
+		aboveWindows: false
+		WlrLayershell.layer: WlrLayer.Background
 
-        property bool isDarkScheme: false
+		// Only the lock takes clicks; everything else passes through to the desktop.
+		mask: Region {
+			item: inputContainer
+		}
 
-        Process {
-            running: true
-            command: ["sh", "-c", "gsettings get org.gnome.desktop.interface color-scheme; exec gsettings monitor org.gnome.desktop.interface color-scheme"]
-            stdout: SplitParser {
-                onRead: data => widgets.isDarkScheme = data.includes("prefer-dark")
-            }
-        }
+		Item {
+			id: inputContainer
+			anchors.fill: parent
 
-        Timer {
-            interval: 1000
-            running: true
-            repeat: true
-            triggeredOnStart: true
-            onTriggered: {
-                cpuProc.running = true;
-            }
-        }
+			LockToggle {
+				id: lock
+				x: win.width - width - 10
+				y: 10
+			}
 
-        Rectangle {
-            id: testReckt
-            property string lockClosed: "icons/lock-keyhole.png"
-            property string lockOpen: "icons/lock-keyhole-open.png"
-            signal clicked(var mouse)
-            implicitHeight: 80
-            implicitWidth: 80
-            x: widgets.implicitWidth - 80 -80
-            y: widgets.implicitHeight - widgets.implicitHeight + 80
-            opacity: 0.75
-            color: "transparent"
-            IconImage {
-                id: lockIcon
-                asynchronous: true
-                layer.enabled: widgets.isDarkScheme
-                layer.effect: MultiEffect {
-                    brightness: 1.0
-                }
-                source: ShellState.isWidgetsActive ? Qt.resolvedUrl(testReckt.lockOpen) : Qt.resolvedUrl(testReckt.lockClosed)
-                transformOrigin: Item.Center
-                height: 24
-                width: 24
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            MouseArea {
-                id: moduleArea2
-                anchors.fill: parent
-                hoverEnabled: true
-                acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+			Calandar {
+				id: calandarModule
+				opacity: ShellState.isWidgetsActive ? 1 : 0
 
-                onClicked: ShellState.isWidgetsActive = !ShellState.isWidgetsActive
-            }
-        }
+				Behavior on opacity {
+					NumberAnimation {
+						duration: 1000
+						easing.type: Easing.OutCubic
+					}
+				}
+			}
 
-        Item {
-            property real margin: 5
+			DateAndTime {
+				id: dateAndTime
+				implicitWidthCustom: win.modelData.width
+				implicitHeightCustom: win.modelData.height
+				opacity: ShellState.isWidgetsActive ? 1 : 0
+				Behavior on opacity {
+					NumberAnimation {
+						duration: 1000
+						easing.type: Easing.OutCubic
+					}
+				}
+			}
 
-            // Set the implicit size of the containing item to the size of
-            // the contained item, plus the margin on each side.
-            implicitWidth: widgets.implicitWidth + margin * 2
-            implicitHeight: widgets.implicitHeight + margin * 2
+			NorthStar {
+				id: northStar
+				opacity: ShellState.isWidgetsActive ? 0 : 1
+				fontSize: 76
+				width: parent.width
+				widgetWidth: win.modelData.width / 1.5
+				y: (win.modelData.height - height) - 360
 
-            Rectangle {
-                id: child
-                visible: ShellState.isWidgetsActive
+				textToShow: quoteCollector.text.trim()
+				textBaseOpacity: 0.45
+				fontFamily: "climate crisis"
+				fontColor: Colors.md3.on_primary_container
+				fontLetterSpacing: -12
+				lineSpacing: -24
+				wordSpacing: 62
+				fadeOutDuration: 350
+				fadeInDuration: 50
 
-                // Set the size of the child item relative to the actual size
-                // of the parent item. If the parent item is constrained
-                // or stretched the child's position and size will be similarly
-                // constrained.
-                x: (widgets.implicitWidth / 2) - child.width + 175
-                y: 9
-                width: 350
-                height: 75
-                radius: 20.0
-                border.color: Colors.md3.inverse_primary
-                border.width: 1
+				Behavior on opacity {
+					NumberAnimation {
+						duration: 1000
+						easing.type: Easing.OutCubic
+					}
+				}
+			}
+		}
 
-                // The child's implicit / desired size, which will be respected
-                // by the container item as long as it is not constrained
-                // or stretched.
-                implicitWidth: 50
-                implicitHeight: 50
-                opacity: 0.5
-                color: "black"
-                Text {
-                    anchors.centerIn: parent
-                    text: widgets.timerValue
-                    color: "#ffffff"
-                    font.pixelSize: 18
-                    // font.family: "zalando sans expanded"
-                    font.family: "JetBrains Mono Nerd Font Mono"
-                    font.weight: 700
-                }
-            }
-        }
-    }
+		Process {
+			id: quoteProcess
+			command: [Qt.resolvedUrl("./scripts/northStarText.sh")]
+			running: ShellState.isWidgetsActive
+			stdout: StdioCollector {
+				id: quoteCollector
+			}
+		}
+
+		TaskTimer {
+			opacity: ShellState.isWidgetsActive ? 1 : 0
+			x: (win.width - width) / 2
+			y: 8
+
+			Behavior on opacity {
+				NumberAnimation {
+					duration: 1000
+					easing.type: Easing.OutCubic
+				}
+			}
+		}
+
+		Cava {
+			visible: ShellState.isWidgetsActive
+			screenName: win.modelData.name
+			// screens: ["eDP-1"] // e.g. ["HDMI-A-1"]; empty = all screens
+			screens: [] // e.g. ["HDMI-A-1"]; empty = all screens
+			z: -1 // behind the other widgets; raise it to bring it forward
+
+			// Position: anchor to a screen edge/corner, offsets are gaps from it.
+			anchor: "center" // top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right
+			// offsetX: 250
+			// offsetY: 250
+			fillWidth: false // stretch across the screen
+
+			bars: 62
+			barWidth: 2
+			barSpacing: 18
+			barHeight: 780
+			direction: "center" // up, down, center
+			roundBars: true
+
+			// Colors: single, gradient, vertical, level or palette (any Colors.md3.* works).
+			colorMode: "single"
+			color: Colors.md3.on_primary_container
+			gradientStart: Colors.md3.primary
+			gradientEnd: Qt.alpha(Colors.md3.scrim, 0)
+			paletteColors: [Colors.md3.primary, Colors.md3.secondary, Colors.md3.tertiary]
+			barOpacity: 0.75
+
+			framerate: 60 // lower (e.g. 30) to use less CPU
+			pauseWhenCovered: true // stop while the focused window covers most of this screen
+			coverThreshold: 0.8 // 0–1, fraction of the screen
+			// smoothing: 60 // ms
+			hideWhenSilent: true
+			stereo: true
+		}
+	}
 }
