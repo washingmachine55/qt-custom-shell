@@ -102,7 +102,7 @@ Variants {
 		TaskTimer {
 			opacity: ShellState.isWidgetsActive ? 1 : 0
 			x: (win.width - width) / 2
-			y: 8
+			y: 30
 
 			Behavior on opacity {
 				NumberAnimation {

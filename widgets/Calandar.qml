@@ -24,7 +24,7 @@ Item {
 
 	// Initial positioning of the widget container (draggable)
 	x: 960 - (expandedWidth / 2)
-	y: 90
+	y: 116
 
 	width: expandedWidth
 	height: expandedHeight
