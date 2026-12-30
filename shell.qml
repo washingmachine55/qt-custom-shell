@@ -28,4 +28,7 @@ ShellRoot {
 	Dock {
 		id: dock
 	}
+	ClipBox {
+		id: clipBox
+	}
 }
