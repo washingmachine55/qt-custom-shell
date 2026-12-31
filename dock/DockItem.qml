@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import qs
 import qs.dock
@@ -38,10 +39,33 @@ Item {
 		const i = current ? app.toplevels.indexOf(current) : -1;
 		const next = app.toplevels[(i + 1) % app.toplevels.length];
 		lastActivated = next;
-		next.activate();
+		if (DockSettings.suppressCursorWarp && DockSettings.warpSuppressionAvailable) {
+			pendingActivate = next;
+			warpOff.running = true;
+		} else {
+			next.activate();
+		}
 	}
 
 	property var lastActivated: null
+	property var pendingActivate: null
+
+	// Turns the compositor's cursor warp off, then activates the window once that has applied.
+	Process {
+		id: warpOff
+		command: DockSettings.warpOffCommand
+		onExited: {
+			root.pendingActivate?.activate();
+			root.pendingActivate = null;
+			warpRestore.restart();
+		}
+	}
+
+	Timer {
+		id: warpRestore
+		interval: DockSettings.restoreDelay
+		onTriggered: Quickshell.execDetached(DockSettings.warpRestoreCommand)
+	}
 
 	IconImage {
 		id: icon

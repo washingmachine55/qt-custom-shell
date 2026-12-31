@@ -21,8 +21,8 @@ Variants {
 		readonly property int headroom: Math.ceil(DockSettings.iconSize * (DockSettings.hoverScale - 1) + DockSettings.iconSize * 0.3)
 
 		property bool hidden: DockSettings.autoHide
-		// NiriWorkspaces is only started when the option is on (short-circuit).
-		readonly property bool emptyWorkspace: DockSettings.showOnEmptyWorkspace && NiriWorkspaces.isEmpty(modelData.name)
+		// CompositorWorkspaces is only started when the option is on (short-circuit).
+		readonly property bool emptyWorkspace: DockSettings.showOnEmptyWorkspace && CompositorWorkspaces.isEmpty(modelData.name)
 		readonly property bool collapsed: hidden && !emptyWorkspace
 
 		readonly property var apps: {

@@ -36,4 +36,17 @@ Singleton {
 
 	// Reserve screen space so windows don't go under the dock (ignored when autoHide is on).
 	property bool reserveSpace: true
+
+	// Stop the compositor from warping the cursor to a window focused from the dock.
+	// Keybind focus changes still warp. The setting is overridden at runtime only
+	// (your compositor config file is never touched) and restored after restoreDelay.
+	property bool suppressCursorWarp: false
+	// Command that turns the warp off. Runs before the window is activated.
+	property var warpOffCommand: ["umbriel", "config", "set", "input.cursor.follows_focus", "false"]
+	// Command that restores the warp (`unset` drops the override so the config file value applies again).
+	property var warpRestoreCommand: ["umbriel", "config", "unset", "input.cursor.follows_focus"]
+	// ms to wait after activating before restoring; raise it if the cursor still jumps.
+	property int restoreDelay: 300
+	// Only suppress when this is true. Default: running under umbriel (niri has no such setting here).
+	property bool warpSuppressionAvailable: CompositorWorkspaces.isUmbriel
 }

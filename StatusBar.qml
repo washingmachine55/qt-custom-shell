@@ -82,7 +82,7 @@ Variants {
 
 			// --- Niri Workspaces Fetcher ---
 			Process {
-				id: niriWorkspacesProcess
+				id: CompositorWorkspacesProcess
 				command: ["sh", "-c", "niri msg -j workspaces"]
 				stdout: SplitParser {
 					onRead: data => {
@@ -125,7 +125,7 @@ Variants {
 				triggeredOnStart: true
 				onTriggered: {
 					sysMonProcess.running = true;
-					niriWorkspacesProcess.running = true;
+					CompositorWorkspacesProcess.running = true;
 					keyboardLayoutProcess.running = true;
 					mediaProcess.running = true;
 					activeWinProcess.running = true;

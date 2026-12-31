@@ -15,8 +15,8 @@ Item {
 	// Stop cava while the focused window on this screen covers more than coverThreshold of it.
 	property bool pauseWhenCovered: true
 	property real coverThreshold: 0.8
-	// NiriWorkspaces only starts when the option is on (short-circuit).
-	readonly property bool covered: pauseWhenCovered && NiriWorkspaces.coverage(screenName, parent.width, parent.height) > coverThreshold
+	// CompositorWorkspaces only starts when the option is on (short-circuit).
+	readonly property bool covered: pauseWhenCovered && CompositorWorkspaces.coverage(screenName, parent.width, parent.height) > coverThreshold
 	readonly property bool active: visible && !covered && (screens.length === 0 || screens.includes(screenName))
 
 	// ── Position ──
