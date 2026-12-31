@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -7,6 +8,9 @@ import qs
 PanelWindow {
 	id: win
 	property bool open: false
+	// Expanded view shows ~/Downloads (read-only) instead of the shelf items.
+	property bool showDownloads: false
+	readonly property string downloadsDir: Quickshell.env("XDG_DOWNLOAD_DIR") || Quickshell.env("HOME") + "/Downloads"
 	anchors.right: true
 	exclusiveZone: 0
 	WlrLayershell.layer: WlrLayer.Overlay
@@ -111,6 +115,16 @@ PanelWindow {
 
 	ListModel {
 		id: items
+	}
+
+	// Files directly inside the downloads folder (no subfolders, no recursion), newest first.
+	// Only watches the folder while the downloads view is visible.
+	FolderListModel {
+		id: downloads
+		folder: win.open && win.showDownloads ? "file://" + win.downloadsDir : ""
+		showDirs: false
+		showHidden: false
+		sortField: FolderListModel.Time
 	}
 
 	FileView {
@@ -219,7 +233,7 @@ PanelWindow {
 				x: 4
 				height: 36
 				verticalAlignment: Text.AlignVCenter
-				text: "Shelf"
+				text: win.showDownloads ? "Downloads" : "Shelf"
 				color: win.md.on_surface
 				font {
 					pixelSize: 18
@@ -229,6 +243,11 @@ PanelWindow {
 			Row {
 				anchors.right: parent.right
 				IconButton {
+					icon: win.showDownloads ? "inventory_2" : "download"
+					onClicked: win.showDownloads = !win.showDownloads
+				}
+				IconButton {
+					visible: !win.showDownloads
 					icon: "delete_sweep"
 					onClicked: {
 						win.clearAll();
@@ -241,17 +260,17 @@ PanelWindow {
 			}
 
 			Column {
-				visible: items.count === 0
+				visible: (win.showDownloads ? downloads.count : items.count) === 0
 				anchors.centerIn: parent
 				spacing: 8
 				Icon {
 					anchors.horizontalCenter: parent.horizontalCenter
-					text: "place_item"
+					text: win.showDownloads ? "folder_open" : "place_item"
 					font.pixelSize: 48
 					color: win.md.primary
 				}
 				Text {
-					text: "Drop files or text here"
+					text: win.showDownloads ? "No files in Downloads" : "Drop files or text here"
 					color: win.md.on_surface_variant
 				}
 			}
@@ -261,15 +280,18 @@ PanelWindow {
 					fill: parent
 					topMargin: 48
 				}
-				model: items
+				model: win.showDownloads ? downloads : items
 				spacing: 8
 				clip: true
 
 				delegate: Rectangle {
 					id: card
 					required property int index
-					required property string value
-					required property bool isFile
+					required property var model
+					// Downloads entries are read-only: no remove button, never deleted.
+					readonly property bool fromDownloads: win.showDownloads
+					readonly property string value: fromDownloads ? model.fileUrl.toString() : model.value
+					readonly property bool isFile: fromDownloads || model.isFile
 					readonly property bool isImage: isFile && /\.(png|jpe?g|webp|gif|svg)$/i.test(value)
 					width: ListView.view.width
 					height: 64
@@ -343,6 +365,8 @@ PanelWindow {
 
 					IconButton {
 						id: close
+						visible: !card.fromDownloads
+						width: visible ? 36 : 0
 						anchors {
 							right: parent.right
 							rightMargin: 6
