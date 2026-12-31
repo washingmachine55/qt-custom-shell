@@ -50,6 +50,11 @@ Variants {
 				}
 			}
 
+			DropShelf {
+				id: dropShelfModule
+				visible: ShellState.isWidgetsActive
+			}
+
 			DateAndTime {
 				id: dateAndTime
 				implicitWidthCustom: win.modelData.width
