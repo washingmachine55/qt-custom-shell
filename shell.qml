@@ -30,11 +30,11 @@ ShellRoot {
 		screens: []                 // screen names, e.g. ["eDP-1", "HDMI-A-1"]; empty = all screens
 		// sides: ({})                 // per screen, e.g. ({ "eDP-1": "right", "HDMI-A-1": "bottom-left" })
 		sides: ({
-				"eDP-1": "left",
-				"DP-1": "right"
+				"eDP-1": "bottom-left",
+				"DP-1": "bottom-right"
 			})
 		defaultSide: "left"        // left, right, top-left, top-right, bottom-left, bottom-right
-		cornerMargin: 12            // gap from the top/bottom edge when in a corner
+		cornerMargin: 0            // gap from the top/bottom edge when in a corner
 		sharedItems: true           // false = each screen keeps its own list; drag cards between screens to move them
 		hideWithWidgets: true
 	}
