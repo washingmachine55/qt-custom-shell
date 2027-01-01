@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell
 import "./dock"
+import "./notifications"
 
 ShellRoot {
 	// Activate {
@@ -30,5 +31,11 @@ ShellRoot {
 	}
 	ClipBox {
 		id: clipBox
+	}
+	NotificationPopups {
+		id: notificationPopups
+	}
+	NotificationPanel {
+		id: notificationPanel
 	}
 }
