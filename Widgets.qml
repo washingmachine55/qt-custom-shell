@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -104,15 +105,37 @@ Variants {
 			}
 		}
 
-		TaskTimer {
-			opacity: ShellState.isWidgetsActive ? 1 : 0
+		RowLayout {
+			id: timersAndShit
+			Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
 			x: (win.width - width) / 2
 			y: 30
+			spacing: 40
 
-			Behavior on opacity {
-				NumberAnimation {
-					duration: 1000
-					easing.type: Easing.OutCubic
+			TaskTimer {
+				id: timer
+
+				scriptUrl: Qt.resolvedUrl("./scripts/countdownTimer.sh")
+				opacity: ShellState.isWidgetsActive ? 1 : 0
+
+				Behavior on opacity {
+					NumberAnimation {
+						duration: 1000
+						easing.type: Easing.OutCubic
+					}
+				}
+			}
+
+			TaskTimer {
+				id: countdown
+
+				opacity: ShellState.isWidgetsActive ? 1 : 0
+
+				Behavior on opacity {
+					NumberAnimation {
+						duration: 1000
+						easing.type: Easing.OutCubic
+					}
 				}
 			}
 		}

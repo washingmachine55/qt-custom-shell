@@ -13,7 +13,7 @@ Rectangle {
 	property string output: ""
 	readonly property string label: output.includes(":") ? output.split(":")[0].trim() : "No timer is\ncurrently running"
 	readonly property string value: output.includes(":") ? output.slice(output.indexOf(":") + 1).trim() : output
-	readonly property string scriptUrl: Qt.resolvedUrl("../scripts/taskTimer.sh")
+	property string scriptUrl: Qt.resolvedUrl("../scripts/taskTimer.sh")
 
 	width: root.value != "null" ? timerDetails.implicitWidth + 100 : ((row.anchors.leftMargin * 2) + icon.width)
 	height: 75
