@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import qs
-import qs.widgets
+import "."
+import "widgets"
 
 // Desktop widgets, created on every screen. Add, remove or position widgets here;
 // each widget lives in widgets/.
@@ -105,36 +105,62 @@ Variants {
 			}
 		}
 
-		RowLayout {
-			id: timersAndShit
-			Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+		Rectangle {
 			x: (win.width - width) / 2
 			y: 30
-			spacing: 40
+			color: "transparent"
 
-			TaskTimer {
-				id: timer
+			implicitWidth: timersAndShit.implicitWidth
+			implicitHeight: timersAndShit.implicitHeight
 
-				scriptUrl: Qt.resolvedUrl("./scripts/countdownTimer.sh")
-				opacity: ShellState.isWidgetsActive ? 1 : 0
+			Behavior on implicitHeight {
+				NumberAnimation {
+					duration: 1000
+					easing.type: Easing.OutCubic
+				}
+			}
 
-				Behavior on opacity {
+			RowLayout {
+				id: timersAndShit
+				anchors.horizontalCenter: parent.horizontalCenter
+				spacing: 10
+
+				implicitWidth: timer.implicitWidth + timer.implicitWidth
+
+				Behavior on implicitHeight {
 					NumberAnimation {
 						duration: 1000
 						easing.type: Easing.OutCubic
 					}
 				}
-			}
 
-			TaskTimer {
-				id: countdown
+				TaskTimer {
+					id: countdown
 
-				opacity: ShellState.isWidgetsActive ? 1 : 0
+					activeIcon: "hourglass_arrow_down"
+					inactiveIcon: "hourglass_disabled"
 
-				Behavior on opacity {
-					NumberAnimation {
-						duration: 1000
-						easing.type: Easing.OutCubic
+					scriptUrl: Qt.resolvedUrl("./scripts/countdownTimer.sh")
+					opacity: ShellState.isWidgetsActive ? 1 : 0
+
+					Behavior on opacity {
+						NumberAnimation {
+							duration: 1000
+							easing.type: Easing.OutCubic
+						}
+					}
+				}
+
+				TaskTimer {
+					id: timer
+
+					opacity: ShellState.isWidgetsActive ? 1 : 0
+
+					Behavior on opacity {
+						NumberAnimation {
+							duration: 1000
+							easing.type: Easing.OutCubic
+						}
 					}
 				}
 			}

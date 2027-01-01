@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell.Io
-import qs
+import "../"
 
 // Pill showing the running task total from scripts/taskTimer.sh.
 Rectangle {
@@ -15,14 +15,19 @@ Rectangle {
 	readonly property string value: output.includes(":") ? output.slice(output.indexOf(":") + 1).trim() : output
 	property string scriptUrl: Qt.resolvedUrl("../scripts/taskTimer.sh")
 
-	width: root.value != "null" ? timerDetails.implicitWidth + 100 : ((row.anchors.leftMargin * 2) + icon.width)
+	property string activeIcon: "timer"
+	property string inactiveIcon: "timer_off"
+
+	component CustomIcon: Text {}
+
+	implicitWidth: root.value != "null" ? timerDetails.implicitWidth + 100 : ((row.anchors.leftMargin * 2) + icon.width)
 	height: 75
 	radius: height / 2
 	color: Qt.alpha(Colors.md3.surface_container, Colors.transparency)
 	border.color: Colors.md3.outline_variant
 	border.width: 1
 
-	Behavior on width {
+	Behavior on implicitWidth {
 		NumberAnimation {
 			duration: 1000
 			easing.type: Easing.OutCubic
@@ -61,10 +66,11 @@ Rectangle {
 			color: Colors.md3.primary_container
 
 			Text {
+				text: root.value != "null" ? root.activeIcon : root.inactiveIcon
 				anchors.centerIn: parent
-				text: root.value != "null" ? "\u{F13AB}" : "\u{F13AC}"
 				color: Colors.md3.on_primary_container
-				font.family: root.fontFamily
+				// font.family: root.fontFamily
+				font.family: "Material Symbols Rounded"
 				font.pixelSize: 24
 			}
 		}
